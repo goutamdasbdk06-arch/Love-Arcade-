@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Love Arcade Ultimate ❤️</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:linear-gradient(135deg,#ff758c,#ff7eb3);
+color:white;
+overflow:hidden;
+}
+
+h1{
+margin-top:20px;
+}
+
+button{
+padding:10px 18px;
+margin:6px;
+font-size:16px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+background:white;
+color:#ff4d6d;
+font-weight:bold;
+}
+
+.game{
+display:none;
+margin-top:15px;
+}
+
+/* Floating hearts */
+
+.heartAnim{
+position:absolute;
+font-size:18px;
+animation:float 6s linear infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh)}
+100%{transform:translateY(-10vh)}
+}
+
+/* Catch Game */
+
+#catchArea{
+position:relative;
+width:300px;
+height:300px;
+background:white;
+margin:auto;
+border-radius:10px;
+overflow:hidden;
+}
+
+.heart{
+position:absolute;
+font-size:24px;
+cursor:pointer;
+}
+
+/* Shoot Game */
+
+.shootHeart{
+font-size:40px;
+cursor:pointer;
+}
+
+/* Snake Game */
+
+#snakeCanvas{
+background:white;
+border-radius:10px;
+}
+
+/* Ending */
+
+#secret{
+font-size:24px;
+margin-top:20px;
+display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>❤️ Love Arcade Ultimate ❤️</h1>
+<p>A tiny game world made just for you</p>
+
+<button onclick="showGame('catch')">Catch Hearts</button>
+<button onclick="showGame('shoot')">Shoot Hearts</button>
+<button onclick="showGame('snake')">Love Snake</button>
+<button onclick="showGame('quiz')">Love Quiz</button>
+
+<!-- Catch Game -->
+
+<div id="catch" class="game">
+
+<h2>Catch the Hearts</h2>
+
+<div id="catchArea"></div>
+
+<p>Score: <span id="catchScore">0</span></p>
+
+</div>
+
+<!-- Shoot Game -->
+
+<div id="shoot" class="game">
+
+<h2>Shoot the Hearts</h2>
+
+<div id="shootArea"></div>
+
+<p>Score: <span id="shootScore">0</span></p>
+
+</div>
+
+<!-- Snake Game -->
+
+<div id="snake" class="game">
+
+<h2>Love Snake</h2>
+
+<canvas id="snakeCanvas" width="300" height="300"></canvas>
+
+<p>Score: <span id="snakeScore">0</span></p>
+
+</div>
+
+<!-- Quiz -->
+
+<div id="quiz" class="game">
+
+<h2>Love Quiz</h2>
+
+<p>Who loves you the most?</p>
+
+<button onclick="quiz(true)">Me ❤️</button>
+<button onclick="quiz(false)">Someone else</button>
+
+<p id="quizResult"></p>
+
+</div>
+
+<div id="secret">
+💌 Secret unlocked 💌  
+You completed my love games.  
+My heart belongs to you forever ❤️
+</div>
+
+<script>
+
+/* Floating hearts */
+
+setInterval(()=>{
+let heart=document.createElement("div")
+heart.className="heartAnim"
+heart.innerHTML="❤️"
+heart.style.left=Math.random()*100+"vw"
+document.body.appendChild(heart)
+setTimeout(()=>heart.remove(),6000)
+},900)
+
+/* Game switch */
+
+function showGame(id){
+document.querySelectorAll(".game").forEach(g=>g.style.display="none")
+document.getElementById(id).style.display="block"
+}
+
+/* Catch Game */
+
+let catchScore=0
+
+setInterval(()=>{
+
+let heart=document.createElement("div")
+heart.className="heart"
+heart.innerHTML="❤️"
+
+heart.style.left=Math.random()*260+"px"
+heart.style.top="0px"
+
+heart.onclick=function(){
+catchScore++
+document.getElementById("catchScore").innerText=catchScore
+heart.remove()
+
+if(catchScore>=8){
+document.getElementById("secret").style.display="block"
+}
+}
+
+document.getElementById("catchArea").appendChild(heart)
+
+let fall=setInterval(()=>{
+heart.style.top=(heart.offsetTop+5)+"px"
+if(heart.offsetTop>280){
+heart.remove()
+clearInterval(fall)
+}
+},40)
+
+},1500)
+
+/* Shoot Game */
+
+let shootScore=0
+
+function spawnShoot(){
+
+let heart=document.createElement("span")
+heart.innerHTML="💘"
+heart.className="shootHeart"
+
+heart.onclick=function(){
+shootScore++
+document.getElementById("shootScore").innerText=shootScore
+heart.remove()
+
+if(shootScore>=8){
+document.getElementById("secret").style.display="block"
+}
+}
+
+document.getElementById("shootArea").appendChild(heart)
+
+setTimeout(()=>heart.remove(),2000)
+
+}
+
+setInterval(spawnShoot,1200)
+
+/* Snake Game */
+
+let canvas=document.getElementById("snakeCanvas")
+let ctx=canvas.getContext("2d")
+
+let snake=[{x:150,y:150}]
+let food={x:100,y:100}
+let dx=10
+let dy=0
+let snakeScore=0
+
+document.addEventListener("keydown",changeDirection)
+
+function changeDirection(e){
+
+if(e.key==="ArrowUp"){dx=0;dy=-10}
+if(e.key==="ArrowDown"){dx=0;dy=10}
+if(e.key==="ArrowLeft"){dx=-10;dy=0}
+if(e.key==="ArrowRight"){dx=10;dy=0}
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,300,300)
+
+snake.forEach(s=>{
+ctx.fillStyle="pink"
+ctx.fillRect(s.x,s.y,10,10)
+})
+
+ctx.fillStyle="red"
+ctx.fillRect(food.x,food.y,10,10)
+
+let head={x:snake[0].x+dx,y:snake[0].y+dy}
+
+snake.unshift(head)
+
+if(head.x===food.x && head.y===food.y){
+
+snakeScore++
+
+document.getElementById("snakeScore").innerText=snakeScore
+
+food={
+x:Math.floor(Math.random()*30)*10,
+y:Math.floor(Math.random()*30)*10
+}
+
+if(snakeScore>=5){
+document.getElementById("secret").style.display="block"
+}
+
+}else{
+
+snake.pop()
+
+}
+
+}
+
+setInterval(draw,120)
+
+/* Quiz */
+
+function quiz(correct){
+
+if(correct){
+
+document.getElementById("quizResult").innerHTML="Correct 😘"
+
+document.getElementById("secret").style.display="block"
+
+}else{
+
+document.getElementById("quizResult").innerHTML="Wrong answer 😜"
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
